@@ -17,6 +17,8 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<'start' | 'input' | 'loading' | 'preview' | 'voice' | 'feed'>('start');
   const [thought, setThought] = useState('');
   const [selectedStyle, setSelectedStyle] = useState('Iridescent');
+  const [generatedImage, setGeneratedImage] = useState('');
+  const [generatedVoice, setGeneratedVoice] = useState('');
   const [voiceSettings, setVoiceSettings] = useState({
     texture: 50,
     distance: 50,
@@ -24,7 +26,6 @@ export default function App() {
     presence: 50
   });
 
-  // New state for settings
   const [settings, setSettings] = useState({
     volume: 75,
     autoPlay: true,
@@ -32,16 +33,13 @@ export default function App() {
     filmGrain: true,
   });
 
-  // Modal states
   const [showSettings, setShowSettings] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
   const pages = ['start', 'input', 'loading', 'preview', 'voice', 'feed'];
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts when typing in input fields
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
@@ -55,7 +53,6 @@ export default function App() {
           break;
         case ' ':
           e.preventDefault();
-          // Space to play/pause (implement in preview page)
           break;
         case 'Escape':
           setShowSettings(false);
@@ -101,15 +98,16 @@ export default function App() {
     setCurrentPage('input');
   };
 
-  const handleGenerate = (thoughtText: string, style: string) => {
+  const handleGenerate = (thoughtText: string, style: string, imageUrl: string, voiceUrl: string) => {
     setThought(thoughtText);
     setSelectedStyle(style);
+    setGeneratedImage(imageUrl);
+    setGeneratedVoice(voiceUrl);
     setCurrentPage('loading');
     
-    // Auto-transition to preview after 3 seconds
     setTimeout(() => {
       setCurrentPage('preview');
-    }, 3000);
+    }, 1000);
   };
 
   const handleRemixStyle = () => {
@@ -132,16 +130,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full overflow-hidden relative">
-      {/* Film Grain */}
       {settings.filmGrain && <FilmGrain />}
 
-      {/* Cursor Particles */}
       {settings.effects && <CursorParticles />}
 
-      {/* Progress Dots */}
       {currentPage !== 'start' && <ProgressDots currentPage={currentPage} pages={pages} />}
 
-      {/* Top Navigation */}
       {currentPage !== 'start' && (
         <motion.div
           className="fixed top-8 right-8 z-40 flex gap-3"
@@ -179,7 +173,6 @@ export default function App() {
         </motion.div>
       )}
 
-      {/* Settings Panel */}
       <SettingsPanel
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
@@ -187,7 +180,6 @@ export default function App() {
         onSettingsChange={setSettings}
       />
 
-      {/* User Profile */}
       <UserProfile
         isOpen={showProfile}
         onClose={() => setShowProfile(false)}
@@ -197,7 +189,6 @@ export default function App() {
         }}
       />
 
-      {/* Main Content */}
       <AnimatePresence mode="wait">
         {currentPage === 'start' && (
           <motion.div
@@ -252,6 +243,8 @@ export default function App() {
               style={selectedStyle}
               onRemixStyle={handleRemixStyle}
               onAddVoice={handleAddVoice}
+              generatedImage={generatedImage}
+              generatedVoice={generatedVoice}
             />
           </motion.div>
         )}
@@ -290,7 +283,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Keyboard Shortcuts Hint */}
       {currentPage !== 'start' && (
         <motion.div
           className="fixed bottom-8 left-8 z-40 px-4 py-2 rounded-full"
